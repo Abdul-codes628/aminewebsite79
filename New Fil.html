@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload Video</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { background:#0d0d0d; color:#fff; font-family:sans-serif; text-align:center; padding:20px; }
+    h1 { color:#22d3ee; text-shadow:0 0 10px #22d3ee; }
+    input { margin-top:20px; }
+    #msg { margin-top:15px; }
+  </style>
+</head>
+<body>
+  <h1>🚀 Upload Video</h1>
+  <input type="file" id="file" accept="video/*">
+  <p id="msg"></p>
+
+  <script>
+    const fileInput = document.getElementById('file');
+    const msg = document.getElementById('msg');
+
+    fileInput.onchange = async () => {
+      const file = fileInput.files[0];
+      if(!file) return;
+      msg.textContent = "⏳ Uploading...";
+      const fd = new FormData();
+      fd.append("video", file);
+
+      try {
+        const res = await fetch("/api/upload", { method:"POST", body:fd });
+        const data = await res.json();
+        if(data.url){
+          msg.innerHTML = `✅ Uploaded! <a href="${data.url}" target="_blank">Watch Video</a>`;
+        } else msg.textContent = "❌ Upload failed.";
+      } catch(err){
+        msg.textContent = "⚠️ Error: " + err.message;
+      }
+    };
+  </script>
+</body>
+</html>
